@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block body_class %}login{% endblock %}
+{% block main %}
+<form method="post">
+  <h1>Reader</h1>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <input type="password" name="password" placeholder="Password" autofocus required>
+  <button>Log in</button>
+</form>
+{% endblock %}

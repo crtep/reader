@@ -1,0 +1,16 @@
+# User unit: ~/.config/systemd/user/reader.service   (restart: systemctl --user restart reader)
+[Unit]
+Description=Reader web UI and feed poller
+After=network-online.target
+
+[Service]
+EnvironmentFile=%h/reader-data/.env
+WorkingDirectory=%h/reader
+ExecStart=%h/.local/bin/uv run --no-sync reader web --port 8651
+Restart=on-failure
+RestartSec=3
+# yt-dlp and its JavaScript runtime run inside this unit when podcasts sync.
+MemoryMax=600M
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{% if heading %}{{ heading }} · {% endif %}Reader{% endblock %}
+{% block main %}
+<header class="top">{% if heading %}<h1>{{ heading }}</h1>{% endif %}<a href="/sources">Sources</a></header>
+{# Set like a printed table of contents: no rules, entries grouped under day headings (app.js adds them
+   from data-published, in the reader's own time zone). #}
+<ul class="items{% if by_day %} by-day{% endif %}">
+{% for i in items %}
+  <li class="item{% if i.read_at %} read{% endif %}" data-id="{{ i.id }}" data-source="{{ i.source_id }}" data-published="{{ i.published }}">
+    <div class="item-body">
+      <div class="meta">
+        <a href="/?source={{ i.source_id }}&view=all">{{ i.source_title }}</a>
+        {%- if i.author and i.author != i.source_title %}<span class="by">{{ i.author }}</span>{% endif %}<span class="when">{{ i.published | ago }}</span>
+        {%- if i.enclosure_url %}<span class="mark">♪</span>{% endif %}{% if i.starred %}<span class="mark">★</span>{% endif %}
+        {%- if i.read_at %}<span class="read-mark">read</span>{% endif %}
+        {%- if i.kind != 'saved' %}
+        <details class="more-menu">
+          <summary title="More">…</summary>
+          <div class="menu-box">
+          <form method="post" action="/sources/{{ i.source_id }}" class="unsubscribe" data-name="{{ i.source_title }}">
+            <input type="hidden" name="next" value="{{ request.url.path }}?{{ request.url.query }}">
+            <button name="action" value="unsubscribe" class="quiet danger">Unsubscribe</button>
+          </form>
+          {%- if i.kind == 'email' %}
+          {# Just this one email. #}
+          <form method="post" action="/item/{{ i.id }}/action" class="delete-item" data-title="{{ i.title }}">
+            <button name="action" value="delete" class="quiet danger">Delete</button>
+          </form>
+          {%- endif %}
+          </div>
+        </details>
+        {%- endif %}
+      </div>
+      <a class="item-link" href="/item/{{ i.id }}">
+        <div class="title">{{ i.title }}</div>
+        {% if i.subtitle %}<div class="dek">{{ i.subtitle }}</div>{% else %}<div class="excerpt">{{ i.excerpt }}</div>{% endif %}
+      </a>
+    </div>
+  </li>
+{% else %}
+  <li class="empty">Nothing here.</li>
+{% endfor %}
+</ul>
+{% if more %}<a class="more" href="{{ more }}">Older</a>{% endif %}
+{% endblock %}

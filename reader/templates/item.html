@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }} · Reader{% endblock %}
+{% block body_class %}article{% endblock %}
+{% block main %}
+<article class="reading">
+  {# No bar above the article. Mark unread and Star are hidden buttons for the m and s keys; u goes back to
+     the feed and v opens the original (see app.js). #}
+  <form class="actions" method="post" action="/item/{{ item.id }}/action" hidden>
+    <button name="action" value="unread" id="unread"></button>
+    <button name="action" value="{{ 'unstar' if item.starred else 'star' }}" id="star"></button>
+  </form>
+  {# Set like print: the publication as a kicker, the headline, a dek, then a byline and dateline. #}
+  <header class="masthead">
+    <p class="kicker"><a href="/?source={{ item.source_id }}&view=all">{{ item.source_title }}</a></p>
+    {# The headline links to the original: the post on the web, or for an email with no web address, the email as sent. #}
+    <h1>
+      {%- if item.url %}<a href="{{ item.url }}" id="original" target="_blank" rel="noopener">{{ item.title }}</a>
+      {%- elif item.raw_html is not none and item.approved %}
+      <a href="/item/{{ item.id }}{{ '' if original else '?original=1' }}" id="original">{{ item.title }}</a>
+      {%- else %}{{ item.title }}{% endif -%}
+    </h1>
+    {% if item.subtitle %}<p class="dek">{{ item.subtitle }}</p>{% endif %}
+    <p class="byline">{% if item.author and item.author != item.source_title %}<span class="by">By {{ item.author }}</span>{% endif %}<time datetime="{{ item.published | isodate }}">{{ item.published | dateline }}</time>{% if words is not none %}<span class="words">{{ "{:,}".format(words) }} {{ "word" if words == 1 else "words" }}</span>{% endif %}</p>
+  </header>
+  {% if item.enclosure_url %}<audio controls preload="none" src="{{ item.enclosure_url }}"></audio>{% endif %}
+  {# An unapproved sender's HTML mail is shown as sent, with the offer to approve the sender above it. #}
+  {% if original %}
+  {% if not item.approved %}
+  <form method="post" action="/sources/{{ item.source_id }}" class="notice row">
+    <span>This sender isn't approved, so its mail stays under Other mail.</span>
+    <input type="hidden" name="next" value="/item/{{ item.id }}">
+    <button name="action" value="approve">Approve {{ item.source_title }}</button>
+  </form>
+  {% endif %}
+  {# The email as sent. The sandbox blocks scripts and forms; links open in a new tab. #}
+  <iframe class="mail" sandbox="allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"
+          srcdoc="{{ '<base target=&quot;_blank&quot;>' | safe }}{{ item.raw_html }}"></iframe>
+  {% else %}
+  <div class="content">{{ item.content_html | safe }}</div>
+  {% endif %}
+</article>
+{% endblock %}

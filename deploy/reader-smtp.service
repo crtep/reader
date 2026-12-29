@@ -1,0 +1,18 @@
+# System unit (needs port 25). deploy/install-root.sh fills in @USER@ and @HOME@ and installs it as
+# /etc/systemd/system/reader-smtp.service
+[Unit]
+Description=Reader SMTP receiver (newsletters by email)
+After=network-online.target
+
+[Service]
+User=@USER@
+EnvironmentFile=@HOME@/reader-data/.env
+WorkingDirectory=@HOME@/reader
+ExecStart=@HOME@/.local/bin/uv run --no-sync reader smtp --port 25
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+Restart=on-failure
+RestartSec=3
+MemoryMax=150M
+
+[Install]
+WantedBy=multi-user.target

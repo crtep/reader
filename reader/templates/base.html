@@ -1,0 +1,15 @@
+{# The page frame. Every page is one column; body.article (item.html) widens it for margin notes. #}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Reader{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css?v={{ static_version }}">
+<script src="/static/app.js?v={{ static_version }}" defer></script>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<main>
+{% block main %}{% endblock %}
+</main>
+</body>
+</html>

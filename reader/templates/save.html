@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Save a link · Reader{% endblock %}
+{% block main %}
+<header class="top"><h1>Save a link</h1><a href="/sources">Sources</a></header>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<form method="post" action="/save" class="row">
+  <input type="url" name="url" value="{{ url }}" placeholder="Address of an article" required autofocus>
+  <button>Save</button>
+</form>
+<p class="tools"><a class="bookmarklet" href="javascript:location.href='{{ base_url }}/save?url='+encodeURIComponent(location.href)">Save to Reader</a> <span>bookmarklet</span></p>
+{% endblock %}

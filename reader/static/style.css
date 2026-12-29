@@ -1,0 +1,246 @@
+/* Reader's whole look. After Tufte: one typeface, black on white with no grey type, italics instead of weight,
+   whitespace instead of boxes. Sizes are in rem/em so `html { font-size }` scales everything. */
+/* Baskervville (ANRT, SIL Open Font License, fonts/OFL.txt), subset to Latin. Unlike the system Baskervilles and
+   Libre Baskerville, its roman has true small caps (smcp, c2sc) and old-style figures. Its italic has neither,
+   so nothing below asks for small caps in italic. */
+@font-face { font-family: "Baskervville"; src: url(fonts/Baskervville.woff2) format("woff2");
+             font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Baskervville"; src: url(fonts/Baskervville-Italic.woff2) format("woff2");
+             font-weight: 400 700; font-style: italic; font-display: swap; }
+:root {
+  --text: #111; --bg: #fff; --warn: #8b0000;
+  --serif: Baskervville, Baskerville, "Baskerville Old Face", "Libre Baskerville", "Hoefler Text", Garamond, Georgia, serif;
+}
+* { box-sizing: border-box; }
+html { font-size: 14px; scroll-padding-top: 1.5rem; }  /* footnote jumps leave a little room above */
+body { margin: 0; background: var(--bg); color: var(--text); font: 500 1rem/1.45 var(--serif);
+       text-rendering: optimizeLegibility; font-kerning: normal; font-variant-ligatures: common-ligatures; }
+/* Weight 500, not 400: Baskervville has one design, and at 400 its stems are about a quarter thinner than a face
+   drawn for text sizes. 500 brings them to text weight; headlines, set large, stay at 400.
+   No `-webkit-font-smoothing: antialiased`: it thins every stroke, and Baskerville's hairlines are already fine. */
+a { color: inherit; text-decoration: none; }
+h1, h2, h3 { font-family: var(--serif); font-style: italic; font-weight: 400; }
+h1 { font-size: 1.5rem; line-height: 1.2; margin: 0; }
+h2 { font-size: 1.25rem; margin: 2.2rem 0 .5rem; }
+code { font: .8em ui-monospace, Menlo, monospace; }
+
+/* Bold prints as italic, as in Tufte's books; words marked both bold and italic print upright. */
+strong, b { font-weight: inherit; font-style: italic; }
+em strong, strong em, i b, b i { font-style: normal; }
+
+/* ---- Page frame, forms ---- */
+main { max-width: 660px; margin: 0 auto; padding: 14px 32px 80px; }
+/* The one line above a page: its name, if it has one, and at the right the way to the other page. */
+.top { display: flex; align-items: baseline; justify-content: flex-end; gap: 14px; margin-bottom: 1.4rem; }
+.top h1 { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.top a, .views, .tools, .sources .toggle, .unsubscribed summary { font-variant-caps: all-small-caps; letter-spacing: .08em; font-size: 1.07rem; }
+:is(.top, .views, .tools, .sources) a:hover, .tools label:hover, .unsubscribed summary:hover {
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+input[type=text], input[type=url], input[type=search], input[type=password], select {
+  font: inherit; color: inherit; background: transparent; border: 0; border-bottom: 1px solid var(--text); border-radius: 0;
+  padding: 3px 2px; min-width: 0; }
+input:focus, select:focus { outline: none; border-bottom-color: var(--text); }
+select { appearance: none; padding-right: 1.3em; cursor: pointer;
+         background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23111'/%3E%3C/svg%3E") no-repeat right 3px center / 9px; }
+input[type=file] { font: inherit; }
+input[type=file]::file-selector-button { font: inherit; font-variant-caps: all-small-caps; letter-spacing: .08em; color: var(--text);
+  background: none; border: 1px solid var(--text); border-radius: 0; padding: 2px 12px; margin-right: 12px; cursor: pointer; }
+input[type=file]::file-selector-button:hover { background: var(--text); color: var(--bg); }
+input::placeholder { color: var(--text); opacity: 1; font-style: italic; }
+button { font: inherit; color: var(--text); background: none; border: 1px solid var(--text); border-radius: 0; padding: 2px 12px; cursor: pointer;
+         font-variant-caps: all-small-caps; letter-spacing: .08em; font-size: 1.07rem; }
+button:hover { background: var(--text); color: var(--bg); }
+button.quiet { border: 0; padding: 2px 0; }
+button.quiet:hover { background: none; color: var(--text); text-decoration: underline;
+  text-decoration-thickness: 1px; text-underline-offset: .18em; }
+button.danger:hover { color: var(--warn); }
+.row { display: flex; gap: 6px 16px; flex-wrap: wrap; align-items: baseline; }
+.row input { flex: 1 1 12em; }
+.error { color: var(--warn); }
+.notice { border-left: 1px solid var(--text); padding: 2px 14px; font-style: italic; }
+.notice.row { justify-content: space-between; margin-bottom: 18px; }
+.count { font-size: .85rem; font-variant-numeric: oldstyle-nums tabular-nums; }
+.meta { font-variant-numeric: oldstyle-nums; }
+.meta a:hover, a.more, a.bookmarklet { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+
+/* ---- Lists of items ---- */
+.items { list-style: none; margin: 0; padding: 0; }
+/* Each row set like an entry on a magazine's contents page: a small-caps line naming the publication,
+   author and age, the headline, then the subtitle in italics (or, without one, the opening lines). */
+.item { display: flex; align-items: flex-start; gap: 14px; padding: 11px 4px 12px 10px; }
+.item.selected { box-shadow: inset 2px 0 var(--text); }
+.item-body { flex: 1; min-width: 0; }
+.item-link { display: block; }
+.item .meta { font-size: .95rem; font-variant-caps: all-small-caps; letter-spacing: .07em; font-variant-numeric: oldstyle-nums; }
+.item .meta { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .9em; }  /* wraps between its parts */
+.item .meta > :is(a, span) { white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.item .meta .by { font-style: normal; }
+.item .meta .mark { letter-spacing: 0; }
+.item .meta .read-mark { font-style: italic; font-variant-caps: normal; letter-spacing: 0; }  /* a post already read */
+.item .more-menu { margin-left: -.3em; }
+/* Day headings, centred small capitals with space around them in place of rules. */
+.day { list-style: none; text-align: center; font-variant-caps: all-small-caps; letter-spacing: .16em; font-size: 1.05rem;
+       margin: 2.4rem 0 .5rem; font-variant-numeric: oldstyle-nums; }
+.day:first-child { margin-top: .6rem; }
+.item .more-menu summary { font-variant-caps: normal; }
+.item .title { font-size: 1.2rem; line-height: 1.25; margin: 1px 0 3px; text-wrap: balance; font-variant-numeric: oldstyle-nums; }
+.item .dek { font-style: italic; font-size: .95rem; line-height: 1.4; text-wrap: pretty; }
+.excerpt { font-size: .95rem; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+           text-align: justify; -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 5 2 2; font-variant-numeric: oldstyle-nums; }
+.empty { font-style: italic; padding: 48px 0; text-align: center; }
+.more { display: block; text-align: center; padding: 18px; font-variant-caps: all-small-caps; letter-spacing: .1em; }
+.more-menu { display: inline-block; position: relative; }
+.more-menu summary { list-style: none; cursor: pointer; padding: 0 5px; letter-spacing: 1px; }
+.more-menu summary::-webkit-details-marker { display: none; }
+.more-menu summary:hover, .more-menu[open] summary { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+.more-menu .menu-box { display: flex; position: absolute; z-index: 1; top: 100%; right: 0; background: var(--bg); border: 1px solid var(--text); padding: 3px 4px; white-space: nowrap; }
+
+/* ---- Sources page ---- */
+/* The views of the list, the two fields (search, add), then the sources by format, one to a line:
+   name, unread count, and "…", which opens the source's details beneath it. */
+.views { display: flex; flex-wrap: wrap; gap: .3rem 1.5rem; margin-bottom: 1.2rem; }
+main > form.row { margin-bottom: .9rem; }
+section h2 { font-style: normal; font-variant-caps: all-small-caps; letter-spacing: .12em; font-size: 1.2rem; margin: 2.6rem 0 .5rem; }
+section h2 .count { font-variant-caps: normal; letter-spacing: 0; margin-left: .3em; }
+section > .meta { margin: 0 0 .6rem; }
+.sources { list-style: none; margin: 0; padding: 0; }
+.sources summary, .sources li > form { display: flex; align-items: baseline; gap: 12px; padding: 3px 0; cursor: pointer; list-style: none; }
+.sources summary::-webkit-details-marker, .unsubscribed summary::-webkit-details-marker { display: none; }
+.sources summary a, .sources li > form span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sources summary .count { margin-left: auto; }
+.sources .count + .toggle { margin-left: 0; }
+.sources .toggle { margin-left: auto; letter-spacing: 1px; }
+.sources summary a.err::after { content: " †"; color: var(--warn); }
+.sources details[open] { padding-bottom: 1rem; }
+.sources details[open] summary a { white-space: normal; }
+.sources details > :is(p, form) { margin: .2rem 0 0 1.4em; }
+.sources details > form { margin-top: .5rem; }
+.sources .meta { font-size: .92rem; overflow-wrap: anywhere; }
+.sources li > form { cursor: auto; justify-content: space-between; }
+.unsubscribed { margin-top: 1rem; }
+.unsubscribed summary { cursor: pointer; list-style: none; }
+.unsubscribed[open] summary { margin-bottom: .3rem; }
+.tools { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.5rem; margin-top: 3rem; }
+.tools label { cursor: pointer; }
+.tools button { font-size: inherit; letter-spacing: inherit; }
+.bookmarklet { font-variant-caps: normal; letter-spacing: 0; font-style: italic; }
+body.login main { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+body.login form { display: flex; flex-direction: column; gap: 14px; width: 240px; }
+body.login h1 { font-size: 2.4rem; margin-bottom: 6px; }
+
+/* ---- Reading an article ---- */
+body.article main { max-width: 940px; padding-top: 0; }
+.reading { max-width: 540px; margin: 0 auto; }  /* a single column of about 60 characters */
+
+/* Kicker, headline, then byline and dateline between rules. */
+.masthead { margin: 3.4rem 0 2.2rem; }
+.kicker { margin: 0 0 .9rem; font-variant-caps: all-small-caps; letter-spacing: .14em; font-size: 1.15rem; }
+.masthead h1 a:hover, .kicker a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+.reading .masthead h1 { font-style: normal; font-size: 2.45rem; line-height: 1.08; letter-spacing: -.01em; margin: 0 0 1.3rem;
+                        text-wrap: balance; font-variant-numeric: oldstyle-nums; }
+.masthead .dek { font-style: italic; font-size: 1.45rem; line-height: 1.3; margin: -.35rem 0 1.4rem; text-wrap: balance;
+        font-variant-numeric: oldstyle-nums; }
+.byline { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.5em; margin: 0; padding: .4em 0 .35em;
+          border-top: 1px solid var(--text); border-bottom: 1px solid var(--text);
+          font-size: 1.1rem; font-variant-caps: all-small-caps; letter-spacing: .08em; font-variant-numeric: oldstyle-nums; }
+.byline time { margin-left: auto; }
+.reading audio { width: 100%; margin-bottom: 24px; }
+iframe.mail { width: 100%; height: 80vh; border: 1px solid var(--text); background: #fff; }
+
+/* The column: justified and hyphenated, old-style figures, print-style paragraphs. */
+.content { font-size: 18px; line-height: 1.45; overflow-wrap: break-word; font-variant-numeric: oldstyle-nums proportional-nums;
+           -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 5 2 2;
+           -webkit-hyphenate-limit-before: 2; -webkit-hyphenate-limit-after: 2; text-wrap: pretty; }
+.content :is(p, li) { text-align: justify; }
+/* No gaps between paragraphs; every paragraph that follows a paragraph is indented. */
+.content p { margin: 0; }
+.content p + p { text-indent: 1.4em; }
+/* Set by app.js: the opening words in small capitals, an opening quotation mark hung into the margin,
+   and runs of capitals (NASA, CEO) in small capitals so they don't shout. */
+.content .opening { font-variant-caps: small-caps; letter-spacing: .04em; }
+.content .hang { text-indent: -.42em; }
+.content .caps { font-variant-caps: all-small-caps; letter-spacing: .05em; }
+/* In italics, which have no small capitals: the capitals at small-capital size, thickened to keep their colour. */
+.content .caps.imitated { font-variant-caps: normal; font-size: .76em; font-weight: 520; letter-spacing: .06em; }
+.content :where(ul, ol, blockquote, figure, pre, table, hr, .captioned-image-container, .pullquote, .button-wrapper,
+             .twitter-embed, .embedded-post-wrap, .embedded-publication-wrap, .digest-post-embed, .poll-embed, .youtube-wrap) {
+  margin-top: 1.1em; margin-bottom: 1.1em; }
+.content :is(h1, h2, h3, h4, h5, h6) { font-style: italic; font-weight: 450; line-height: 1.2; margin: 1.7em 0 .5em;
+                                       -webkit-hyphens: manual; hyphens: manual; text-wrap: balance; }
+.content h1, .content h2 { font-size: 1.4em; } .content h3 { font-size: 1.18em; } .content :is(h4, h5, h6) { font-size: 1em; }
+.content :is(h1, h2, h3, h4, h5, h6) :is(strong, b, em, i) { font-weight: inherit; font-style: italic; font-variant-caps: normal; letter-spacing: 0; }
+.content a { text-decoration: underline; text-decoration-thickness: max(1px, .045em); text-underline-offset: .17em; text-decoration-skip-ink: auto; }
+.content ul, .content ol { padding-left: 1.4em; } .content li p + p { text-indent: 0; margin-top: .4em; }
+.content li { margin: .2em 0; } .content li :is(ul, ol) { margin-top: .2em; margin-bottom: .2em; }
+/* Block quotations as in a book: roman, a size down, indented, no rule or marks. app.js sets quotes that
+   arrive wholly in italics back in roman. */
+.content blockquote { margin-left: 1.4em; margin-right: 0; font-size: .89em; line-height: 1.45; }
+.content blockquote p + p { text-indent: 1.2em; }
+.content blockquote .roman { font-style: normal; }
+.content blockquote blockquote { margin-left: 1.2em; font-size: 1em; }
+.content blockquote > :first-child { margin-top: 0; } .content blockquote > :last-child { margin-bottom: 0; }
+.content hr { border: 0; border-top: 1px solid var(--text); width: 22%; margin: 2.2em auto; }
+.content pre { white-space: pre-wrap; font: .72em/1.5 ui-monospace, Menlo, monospace; -webkit-hyphens: manual; hyphens: manual; }
+/* Substack's preformatted blocks are nearly always poems: set them in the text face, indented, keeping their line breaks. */
+.content .preformatted-block pre { font: inherit; text-align: left; margin: 0 0 0 1.4em; }
+/* Pictures a little narrower than the column, and never taller than most of the window. */
+.content img, .content video { max-width: min(100%, 26em); max-height: 60vh; width: auto; height: auto; }
+.content table { max-width: 100%; border-collapse: collapse; font-size: .9em; font-variant-numeric: lining-nums tabular-nums; }
+.content td, .content th { padding: 3px 10px 3px 0; text-align: left; vertical-align: top; }
+.content th { font-weight: inherit; font-style: italic; border-bottom: 1px solid var(--text); }
+
+/* Substack furniture, by the class names in its feeds and emails. */
+.content .captioned-image-container, .content figure { text-align: center; text-indent: 0; }
+.content .captioned-image-container figure { margin: 0; }
+.content figcaption, .content .image-caption { font-size: .78em; line-height: 1.35; font-style: italic; margin-top: .5em;
+  text-align: center; -webkit-hyphens: manual; hyphens: manual; text-wrap: balance; }
+.content .image-link-expand { display: none; }  /* expand/restack buttons, empty without their icons */
+.content .pullquote { -webkit-hyphens: manual; hyphens: manual; text-wrap: balance; text-align: center; font-size: 1.2em; font-style: italic; text-indent: 0; padding: 0 1.4em; }
+.content .pullquote p + p { text-indent: 0; } .content .pullquote p { text-align: center; }
+.content .button-wrapper { text-align: center; text-indent: 0; }
+.content a.button { font-style: italic; }
+/* No subscribe prompts: the boxes, and any button that leads to a subscribe page. */
+.content .subscription-widget-wrap, .content .subscription-widget-wrap-editor, .content .subscribe-widget,
+.content .button-wrapper:has(a[href*="subscribe"]), .content a.button[href*="subscribe"] { display: none; }
+.content :is(.twitter-embed, .embedded-post-wrap, .embedded-publication-wrap, .digest-post-embed, .poll-embed) {
+  border-left: 1px solid var(--text); padding: 2px 0 2px 1em; font-size: .86em; text-indent: 0; }
+/* A tweet (see content.Tweet): the name in small capitals, the text, pictures, a quoted tweet, a dated link. */
+.content .twitter-embed p { text-indent: 0; text-align: left; margin: .35em 0; -webkit-hyphens: manual; hyphens: manual; }
+.content .tweet-author { font-variant-caps: all-small-caps; letter-spacing: .07em; }
+.content .tweet-handle, .content .tweet-date { font-variant-caps: normal; letter-spacing: 0; font-style: italic; }
+.content .tweet-photo img { max-width: 100%; }
+.content blockquote.tweet-quoted { margin: .7em 0 .7em 1em; font-size: 1em; }
+.content .youtube-wrap iframe, .content iframe { width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; }
+
+/* Footnotes. Narrow pages: numbered notes at the end, linked both ways. */
+.content .footnote-anchor { font-size: .68em; vertical-align: super; line-height: 0; text-decoration: none; padding: 0 1px; }
+.content .footnote p { text-align: left; }
+.content .footnote { display: flex; gap: 10px; font-size: .8em; line-height: 1.4; margin: .7em 0; text-indent: 0; }
+.content .footnote-number { flex: none; min-width: 1.3em; text-decoration: none; }
+.content .footnote-content { min-width: 0; } .content .footnote-content p + p { text-indent: 1.2em; }
+.content :not(.footnote) + .footnote { border-top: 1px solid var(--text); margin-top: 2.6em; padding-top: 1em; }
+.content .footnote:target { box-shadow: -8px 0 0 var(--bg), -9px 0 0 var(--text); }
+.sidenote { display: none; }
+
+/* Wide pages: the text column sits left of a margin column, and each footnote is set in the margin
+   beside its mark (app.js copies it there). The notes at the end are then hidden. */
+@media (min-width: 900px) {
+  .reading { max-width: 880px; padding-right: 37%; }
+  .content.has-sidenotes .footnote { display: none; }
+  .content.has-sidenotes .footnote-anchor { pointer-events: none; }
+  .sidenote { display: block; float: right; clear: right; width: 46%; margin: .25em -55% 1em 0; position: relative;
+              font-size: .74em; line-height: 1.36; text-indent: 0; text-align: left; font-style: normal;
+              -webkit-hyphens: manual; hyphens: manual; }
+  .sidenote sup { font-size: .8em; line-height: 0; margin-right: .25em; }
+  .sidenote p { display: inline; } .sidenote p + p { display: block; text-indent: 1.2em; }
+}
+
+/* ---- Small screens ---- */
+@media (max-width: 760px) {
+  main { padding: 10px 16px 60px; }
+  .reading .masthead h1 { font-size: 2rem; }
+  .masthead .dek { font-size: 1.25rem; }
+  .masthead { margin-top: 2.2rem; }
+  .content { font-size: 17px; }
+  .sources summary, .sources li > form { padding: 6px 0; }  /* rows tall enough for a thumb */
+}
